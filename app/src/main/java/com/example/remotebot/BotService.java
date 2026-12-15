@@ -312,14 +312,20 @@ public class BotService extends Service {
                     workers.submit(() -> captureScreenshot(chatId)); break;
                 case "/photo": case "/camera":
                     workers.submit(() -> captureCamera(chatId)); break;
-                case "/screenrec":
-                    int secs = 10;
-                    try { secs = Integer.parseInt(arg.trim()); } catch (Exception ignored) {}
-                    requestScreenRecord(chatId, secs); break;
-                case "/record":
-                    int rsecs = 10;
-                    try { rsecs = Integer.parseInt(arg.trim()); } catch (Exception ignored) {}
-                    workers.submit(() -> recordAudio(chatId, rsecs)); break;
+                case "/screenrec": {
+                    int secsTmp = 10;
+                    try { secsTmp = Integer.parseInt(arg.trim()); } catch (Exception ignored) {}
+                    final int secs = secsTmp;
+                    requestScreenRecord(chatId, secs);
+                    break;
+                }
+                case "/record": {
+                    int rsecsTmp = 10;
+                    try { rsecsTmp = Integer.parseInt(arg.trim()); } catch (Exception ignored) {}
+                    final int rsecs = rsecsTmp;
+                    workers.submit(() -> recordAudio(chatId, rsecs));
+                    break;
+                }
                 case "/location":
                     workers.submit(() -> sendLocation(chatId)); break;
                 case "/clip":
