@@ -12,6 +12,7 @@ jobs:
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=6 -Dorg.gradle.internal.repository.initial.backoff=5000
 
     steps:
       - name: Checkout code
@@ -32,6 +33,46 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
           restore-keys: |
             gradle-${{ runner.os }}-
+
+      - name: Configure Maven Central mirror via init script
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/central-mirror.gradle << 'EOF'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          def centralHosts = ['repo.maven.apache.org', 'repo1.maven.org']
+
+          def useMirror = { RepositoryHandler repos ->
+              repos.withType(MavenArtifactRepository).configureEach { r ->
+                  if (r.url?.host in centralHosts) {
+                      r.url = mirror
+                  }
+              }
+              if (repos.findByName('CentralMirror') == null) {
+                  def m = repos.maven { url = mirror; name = 'CentralMirror' }
+                  repos.remove(m)
+                  repos.addFirst(m)
+              }
+          }
+
+          beforeSettings { settings ->
+              useMirror(settings.pluginManagement.repositories)
+              settings.pluginManagement.repositories.gradlePluginPortal()
+          }
+
+          settingsEvaluated { settings ->
+              useMirror(settings.pluginManagement.repositories)
+              if (!settings.dependencyResolutionManagement.repositories.isEmpty()) {
+                  useMirror(settings.dependencyResolutionManagement.repositories)
+              }
+          }
+
+          allprojects {
+              afterEvaluate {
+                  if (!buildscript.repositories.isEmpty()) { useMirror(buildscript.repositories) }
+                  if (!repositories.isEmpty()) { useMirror(repositories) }
+              }
+          }
+          EOF
 
       - name: Write SDK licenses
         run: |
