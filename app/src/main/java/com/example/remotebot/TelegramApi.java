@@ -53,13 +53,12 @@ public class TelegramApi {
     }
 
     public void sendPhoto(long chatId, File file, String caption) {
-        try {
-            multipartUpload(BASE + token + "/sendPhoto", chatId, "photo", file, caption);
-        } catch (Exception e) {
-            sendMessage(chatId, "photo send err: " + e.getMessage());
-        }
+    try {
+        multipartUpload(BASE + token + "/sendPhoto", chatId, "photo", file, caption);
+    } catch (Exception e) {
+        sendMessage(chatId, "photo send err: " + e.getMessage());
     }
-
+}
     public void sendVideo(long chatId, File file, String caption) {
         try { multipartUpload(BASE + token + "/sendVideo", chatId, "video", file, caption); }
         catch (Exception ignored) {}
